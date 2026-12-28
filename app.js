@@ -37,6 +37,7 @@ const TOOLS = {
   errors: ["Error doctor", "Common FICO error messages, causes and fixes."],
   resume: ["Resume guide", "Structure, strong bullets and red flags."],
   tcodes: ["T-code cheat sheet", "Every T-code in the course, searchable."],
+  tables: ["SAP tables reference", "The FI/CO tables interviewers ask about, with S/4HANA changes."],
   drill: ["T-code drill", "Flashcards to lock T-codes into memory."]
 };
 const ICON = {
@@ -118,7 +119,7 @@ function vHome() {
   </section>
   <section class="band">
     <div class="sh"><h2>Get interview-ready</h2><a href="#interview">Question bank</a></div>
-    <div class="tools">${["cases", "interview", "mock", "scen", "errors", "resume", "drill"].map(toolCard).join("")}</div>
+    <div class="tools">${["cases", "interview", "mock", "scen", "errors", "resume", "tables", "drill"].map(toolCard).join("")}</div>
   </section>`;
 }
 function docPlate(d, isSample) {
@@ -194,7 +195,7 @@ function vQuiz(n) {
 function vPractice() {
   return `<header class="ph"><h1>Practice</h1><p>Every tool uses the same fictional company, Navya Appliances (Hyderabad), so numbers connect across lessons.</p></header>
   <div class="tools">${["sim", "project", "cases", "flows", "gst", "tds", "dep", "brs", "app", "aging", "co"].map(toolCard).join("")}</div>
-  <h2 class="mt">Interview & reference</h2><div class="tools">${["interview", "mock", "scen", "errors", "resume", "tcodes", "drill"].map(toolCard).join("")}</div>`;
+  <h2 class="mt">Interview & reference</h2><div class="tools">${["cases", "interview", "mock", "scen", "errors", "resume", "tables", "tcodes", "drill"].map(toolCard).join("")}</div>`;
 }
 
 /* ---------- POSTING SIMULATOR ---------- */
@@ -728,6 +729,14 @@ function vDrill() {
   ${st.f ? `<div class="row c"><button class="btn bad" data-act="drill" data-v="0">Revise again</button><button class="btn pri" data-act="drill" data-v="1">I knew it</button></div>` : `<div class="row c"><button class="btn pri" data-act="flip">Flip</button></div>`}`;
 }
 
+function vTables() {
+  const q = String(inp("tb_q", "")).toLowerCase();
+  const list = TABLES.filter(t => !q || t.join(" ").toLowerCase().includes(q));
+  return `<header class="ph"><h1>SAP tables reference</h1><p>${TABLES.length} tables a FICO consultant should know. In S/4HANA many old tables are compatibility views over ACDOCA, so old reports still work.</p></header>
+  <div class="card">${field("tb_q", "Search table or meaning", `<input id="tb_q" type="search" value="${esc(inp("tb_q", ""))}" data-in="tb_q" placeholder="e.g. vendor, ACDOCA, bank">`)}</div>
+  <div class="scroll"><table class="grid stack tct"><thead><tr><th>Table</th><th>What it holds</th><th>Area</th><th>In S/4HANA</th></tr></thead><tbody>${list.map(t => `<tr><td class="name"><code>${esc(t[0])}</code></td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td>${esc(t[3])}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
 /* ---------- SEARCH ---------- */
 function vSearch() {
   return `<header class="ph"><h1>Search</h1></header><div class="card">${field("sq", "Search lessons, T-codes and interview answers", `<input id="sq" type="search" value="${esc(inp("sq", ""))}" placeholder="e.g. GR/IR, dunning, ACDOCA, FBZP" autofocus>`)}</div><div id="sres">${searchRes(inp("sq", ""))}</div>`;
@@ -738,15 +747,17 @@ function searchRes(q) {
   const L = LES.filter(l => hit(l.t) || l.b.some(hit) || hit(l.ex) || (l.tc || []).some(t => hit(t[0]) || hit(t[1])) || (l.k || []).some(hit) || hit(l.s4)).slice(0, 30);
   const T = TCL.filter(([c, v]) => hit(c) || hit(v.d)).slice(0, 20);
   const I = IQ.map((x, i) => ({ ...x, i })).filter(x => hit(x.q) || hit(x.a)).slice(0, 12);
+  const TB = TABLES.filter(t => hit(t[0]) || hit(t[1])).slice(0, 10);
   return `${L.length ? `<h2>Lessons</h2><div class="res">${L.map(l => `<a href="#lesson-${l.id}"><b>${esc(l.t)}</b><span>Part ${l.p} · ${esc(PARTS.find(p => p.n === l.p).t)}</span></a>`).join("")}</div>` : ""}
   ${T.length ? `<h2>T-codes</h2><div class="res">${T.map(([c, v]) => `<a href="#lesson-${v.refs[0]}"><b><code>${esc(c)}</code> ${esc(v.d)}</b></a>`).join("")}</div>` : ""}
   ${I.length ? `<h2>Interview</h2><div class="res">${I.map(x => `<a href="#interview" data-act="iqgo" data-q="${esc(q)}"><b>${esc(x.q)}</b><span>Part ${x.p}</span></a>`).join("")}</div>` : ""}
-  ${!L.length && !T.length && !I.length ? "<p>Nothing found. Try another word or a T-code.</p>" : ""}`;
+  ${TB.length ? `<h2>SAP tables</h2><div class="res">${TB.map(t => `<a href="#tables"><b><code>${esc(t[0])}</code> ${esc(t[1])}</b><span>${esc(t[3])}</span></a>`).join("")}</div>` : ""}
+  ${!L.length && !T.length && !I.length && !TB.length ? "<p>Nothing found. Try another word or a T-code.</p>" : ""}`;
 }
 const vNotFound = () => empty("Page not found", "That link doesn't match anything here.", "", "Go home");
 
 /* ---------- ROUTER ---------- */
-const ROUTES = { "": vHome, learn: vLearn, practice: vPractice, sim: vSim, gst: vGST, tds: vTDS, dep: vDep, brs: vBRS, app: vAPP, aging: vAging, co: vCO, flows: vFlows, project: vProject, cases: vCases, interview: vInterview, mock: vMock, scen: vScen, errors: vErrors, resume: vResume, tcodes: vTcodes, drill: vDrill, search: vSearch };
+const ROUTES = { "": vHome, learn: vLearn, practice: vPractice, sim: vSim, gst: vGST, tds: vTDS, dep: vDep, brs: vBRS, app: vAPP, aging: vAging, co: vCO, flows: vFlows, project: vProject, cases: vCases, interview: vInterview, mock: vMock, scen: vScen, errors: vErrors, resume: vResume, tcodes: vTcodes, tables: vTables, drill: vDrill, search: vSearch };
 let cur = "";
 function route(keepScroll) {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -762,7 +773,7 @@ function route(keepScroll) {
   const sq = $("#sq"); if (sq && !keepScroll) sq.focus();
 }
 function navState(h) {
-  const sec = !h ? "home" : /^(learn|part|lesson|quiz)/.test(h) ? "learn" : /^(interview|mock|scen|errors|resume)/.test(h) ? "interview" : h === "search" ? "search" : /^(tcodes|drill)/.test(h) ? "tc" : "practice";
+  const sec = !h ? "home" : /^(learn|part|lesson|quiz)/.test(h) ? "learn" : /^(interview|mock|scen|errors|resume|tables)/.test(h) ? "interview" : h === "search" ? "search" : /^(tcodes|drill)/.test(h) ? "tc" : "practice";
   document.querySelectorAll("[data-nav]").forEach(a => a.setAttribute("aria-current", a.dataset.nav === sec ? "page" : "false"));
   const sb = $("#sbparts"); if (sb) sb.innerHTML = PARTS.map(p => `<a href="#part-${p.n}" class="${h === "part-" + p.n || (h.startsWith("lesson-" + p.n + "-")) || h === "quiz-" + p.n ? "on" : ""}"><span>${p.n}. ${esc(p.t)}</span>${bar(pct(partDone(p.n), p.L.length), "thin")}</a>`).join("");
   const tp = $("#toppct"); if (tp) tp.textContent = pct(totalDone(), LES.length) + "%";

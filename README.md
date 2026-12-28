@@ -4,13 +4,13 @@ An interactive, mobile-friendly course for learning SAP FICO with practical, rea
 
 ## What's inside
 
-- **170 lessons in 12 parts**: accounting fundamentals, enterprise structure, General Ledger, Accounts Payable, Accounts Receivable, Asset Accounting, Bank Accounting, GST & TDS, Controlling, integration (P2P, O2C, R2R), S/4HANA advanced topics, and practical & interview preparation.
+- **180 lessons in 12 parts**: accounting fundamentals, enterprise structure, General Ledger, Accounts Payable, Accounts Receivable, Asset Accounting, Bank Accounting, GST & TDS, Controlling, integration (P2P, O2C, R2R), S/4HANA advanced topics, and practical & interview preparation.
 - Each lesson has a plain explanation, an example at a fictional Indian company (Navya Appliances Pvt Ltd, Hyderabad, company code NA01, fiscal year April–March), T-codes, Fiori apps, configuration paths, journal entries and ECC vs S/4HANA notes.
 - **Posting simulator**: post documents with posting keys and SAP-style checks (balance, recon accounts, cost centres, document types, open periods), reverse them, and see ledgers, trial balance, P&L and balance sheet update.
 - **Practice tools**: GST calculator with ITC set-off, TDS calculator, depreciation (Companies Act vs Income Tax), bank reconciliation, automatic payment program (F110), ageing & dunning, cost allocation (distribution vs assessment), and step-by-step P2P / O2C / R2R flows.
 - **End-to-end project**: set up the company code and run it through a month and year end.
 - **Two real-world projects**: an S/4HANA greenfield implementation (design, configuration workbook, test scenarios, migration, cutover, hypercare) and an S/4HANA support engagement (ticket log, change requests, month-end), each with practice deliverables, honest resume bullets and interview stories.
-- **Interview prep**: quizzes for every part, 70+ questions with model answers, a timed mock interview, real-time support scenarios, an error guide, resume guidance and a T-code cheat sheet with flashcards.
+- **Interview prep**: quizzes for every part, 80+ questions with model answers, a timed mock interview, real-time support scenarios, an error guide, resume guidance and a T-code cheat sheet with flashcards and an SAP tables reference.
 - Progress is saved in your own browser (localStorage).
 
 ## Run it
@@ -33,4 +33,5 @@ data/quiz.js    quizzes
 data/interview.js  interview bank, scenarios, error guide
 data/extra.js   chart of accounts, presets, flows, project steps, resume tips
 data/cases.js   two real-world projects
+data/more.js    added lessons, SAP tables reference, extra quiz and interview questions
 ```
