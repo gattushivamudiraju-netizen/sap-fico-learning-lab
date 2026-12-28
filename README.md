@@ -9,6 +9,7 @@ An interactive, mobile-friendly course for learning SAP FICO with practical, rea
 - **Posting simulator**: post documents with posting keys and SAP-style checks (balance, recon accounts, cost centres, document types, open periods), reverse them, and see ledgers, trial balance, P&L and balance sheet update.
 - **Practice tools**: GST calculator with ITC set-off, TDS calculator, depreciation (Companies Act vs Income Tax), bank reconciliation, automatic payment program (F110), ageing & dunning, cost allocation (distribution vs assessment), and step-by-step P2P / O2C / R2R flows.
 - **End-to-end project**: set up the company code and run it through a month and year end.
+- **Two real-world projects**: an S/4HANA greenfield implementation (design, configuration workbook, test scenarios, migration, cutover, hypercare) and an S/4HANA support engagement (ticket log, change requests, month-end), each with practice deliverables, honest resume bullets and interview stories.
 - **Interview prep**: quizzes for every part, 70+ questions with model answers, a timed mock interview, real-time support scenarios, an error guide, resume guidance and a T-code cheat sheet with flashcards.
 - Progress is saved in your own browser (localStorage).
 
@@ -31,4 +32,5 @@ data/p1–p12.js  lessons for each part
 data/quiz.js    quizzes
 data/interview.js  interview bank, scenarios, error guide
 data/extra.js   chart of accounts, presets, flows, project steps, resume tips
+data/cases.js   two real-world projects
 ```

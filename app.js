@@ -30,6 +30,7 @@ const TOOLS = {
   co: ["Cost allocation", "Distribution vs assessment with your own tracing factors."],
   flows: ["P2P, O2C, R2R", "Step through each process with T-codes and live T-accounts."],
   project: ["End-to-end project", "Set up Navya Appliances and run it through month and year end."],
+  cases: ["Two real-world projects", "An S/4HANA implementation and a support project, with resume lines and interview stories."],
   interview: ["Interview bank", "Model answers filtered by part and level."],
   mock: ["Mock interview", "Timed questions, reveal answers, rate yourself."],
   scen: ["Real-time scenarios", "Support tickets and how a consultant solves them."],
@@ -50,7 +51,7 @@ const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" f
 
 /* ---------- state ---------- */
 const KEY = "ficoLab.v1";
-const DEF = { done: {}, qz: {}, qbest: {}, proj: {}, docs: [], nr: {}, draft: null, open: { fy: 2026, from: 1, to: 12 }, simTab: "post", inp: {}, conf: {}, mock: null, mockHist: [], drill: null, brs: null, app: null, flow: { k: "p2p", i: 0 }, streak: { d: "", n: 0 }, last: "" };
+const DEF = { caseTab: {}, caseDone: {}, done: {}, qz: {}, qbest: {}, proj: {}, docs: [], nr: {}, draft: null, open: { fy: 2026, from: 1, to: 12 }, simTab: "post", inp: {}, conf: {}, mock: null, mockHist: [], drill: null, brs: null, app: null, flow: { k: "p2p", i: 0 }, streak: { d: "", n: 0 }, last: "" };
 let S;
 try { S = Object.assign(clone(DEF), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = clone(DEF); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -113,11 +114,11 @@ function vHome() {
   </section>
   <section class="band alt">
     <div class="sh"><h2>Practise like it's your client's system</h2><a href="#practice">All tools</a></div>
-    <div class="tools">${["sim", "project", "flows", "gst", "tds", "dep", "brs", "app", "aging", "co"].map(toolCard).join("")}</div>
+    <div class="tools">${["sim", "project", "cases", "flows", "gst", "tds", "dep", "brs", "app", "aging", "co"].map(toolCard).join("")}</div>
   </section>
   <section class="band">
     <div class="sh"><h2>Get interview-ready</h2><a href="#interview">Question bank</a></div>
-    <div class="tools">${["interview", "mock", "scen", "errors", "resume", "drill"].map(toolCard).join("")}</div>
+    <div class="tools">${["cases", "interview", "mock", "scen", "errors", "resume", "drill"].map(toolCard).join("")}</div>
   </section>`;
 }
 function docPlate(d, isSample) {
@@ -192,7 +193,7 @@ function vQuiz(n) {
 /* ---------- PRACTICE HUB ---------- */
 function vPractice() {
   return `<header class="ph"><h1>Practice</h1><p>Every tool uses the same fictional company, Navya Appliances (Hyderabad), so numbers connect across lessons.</p></header>
-  <div class="tools">${["sim", "project", "flows", "gst", "tds", "dep", "brs", "app", "aging", "co"].map(toolCard).join("")}</div>
+  <div class="tools">${["sim", "project", "cases", "flows", "gst", "tds", "dep", "brs", "app", "aging", "co"].map(toolCard).join("")}</div>
   <h2 class="mt">Interview & reference</h2><div class="tools">${["interview", "mock", "scen", "errors", "resume", "tcodes", "drill"].map(toolCard).join("")}</div>`;
 }
 
@@ -640,6 +641,25 @@ function projRun(i) {
 }
 function projWarn() { const h = view.querySelector(".ph"); if (h) h.insertAdjacentHTML("beforeend", '<p class="msg bad"><b>Posting period 01 2026 is not open.</b><br><span>The project posts in April 2026. Open periods 1–12 of fiscal year 2026 in the simulator\'s OB52 box, then try again.</span></p>'); }
 
+/* ---------- REAL-WORLD PROJECTS ---------- */
+const blk = b => b.h ? `<h3 class="mt">${esc(b.h)}</h3>` : b.p ? `<p>${esc(b.p)}</p>` : b.list ? `<ul class="kp">${b.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : b.kv ? `<div class="scroll"><table class="grid kv"><tbody>${b.kv.map(([k, v]) => `<tr><td class="name">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>` : b.tbl ? `<div class="scroll"><table class="grid stack"><thead><tr>${b.tbl.h.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.tbl.r.map(r => `<tr>${r.map((c, i) => `<td${i === 0 ? ' class="name"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+function vCases() {
+  return `${crumbs([["Practice", "practice"], ["Real-world projects"]])}<header class="ph"><h1>Two real-world projects</h1><p>Full end-to-end projects modelled on how FICO work really runs in Indian companies: an S/4HANA implementation and a support (AMS) engagement. The companies are fictional; the scope, steps, tickets and documents are the real thing.</p></header>
+  <div class="cases">${CASES.map(c => { const d = c.tasks.filter((_, i) => S.caseDone[c.id + "-" + i]).length; return `<a class="case" href="#case-${c.id}"><span class="pn">${esc(c.co)}</span><b>${esc(c.t)}</b><span class="pd">${esc(c.sub)}</span>${bar(pct(d, c.tasks.length))}<span class="pm">${d} of ${c.tasks.length} practice deliverables done</span></a>`; }).join("")}</div>
+  <section class="note"><h2>Putting these on your resume honestly</h2><p>Do the practice deliverables on a training system, then list them under a heading like "Projects (hands-on practice)". Describe what you configured and tested. Never present them as paid client projects: interviewers check, and an honest practice project you can explain in depth beats a claimed one you can't.</p></section>`;
+}
+function vCase(id) {
+  const c = CASES.find(x => x.id === id); if (!c) return vNotFound();
+  const tabs = [...c.tabs.map(t => t[0]), "Practice tasks", "Resume & interview"];
+  const ti = Math.min(+(S.caseTab[id] || 0), tabs.length - 1);
+  let body;
+  if (ti < c.tabs.length) body = c.tabs[ti][1].map(blk).join("");
+  else if (ti === c.tabs.length) body = `<p>Do these on a training system (an SAP IDES or sandbox client) and keep the deliverable. Ticking them tracks your progress here.</p>` + c.tasks.map((t, i) => { const k = c.id + "-" + i; return `<div class="pstep ${S.caseDone[k] ? "done" : ""}"><button class="pc" data-act="caseck" data-k="${k}" aria-label="Mark deliverable ${i + 1} done" aria-pressed="${!!S.caseDone[k]}"></button><div><b>${i + 1}. ${esc(t[1])}</b><span class="tag">${esc(t[0])}</span><p class="small">Deliverable: ${esc(t[2])}</p></div></div>`; }).join("");
+  else body = `<h3>Resume bullets</h3><p class="small">Use these only for work you've actually done on a training system, and keep the words "practice project".</p><ul class="kp">${c.resume.map(r => `<li>${esc(r)}</li>`).join("")}</ul><div class="row"><button class="btn sm" data-act="copy" data-v="${esc(c.resume.map(r => "• " + r).join("\n"))}">Copy bullets</button></div><h3 class="mt">Interview stories</h3><div class="qa">${c.star.map(x => `<details class="card"><summary><b>${esc(x.q)}</b></summary><p>${esc(x.a)}</p></details>`).join("")}</div>`;
+  return `${crumbs([["Practice", "practice"], ["Real-world projects", "cases"], [c.co]])}<header class="ph"><p class="kicker">${esc(c.co)}</p><h1>${esc(c.t)}</h1><p>${esc(c.sub)}</p></header>
+  <div class="tabs" role="tablist">${tabs.map((t, i) => `<button role="tab" aria-selected="${i === ti}" data-act="casetab" data-id="${id}" data-i="${i}">${esc(t)}</button>`).join("")}</div><div class="casebody">${body}</div>`;
+}
+
 /* ---------- INTERVIEW ---------- */
 function vInterview() {
   const fp = inp("iq_p", "all"), fl = inp("iq_l", "all"), q = String(inp("iq_q", "")).toLowerCase();
@@ -685,6 +705,7 @@ const vResume = () => `<header class="ph"><h1>Resume guide</h1><p>Recruiters sca
   <div class="errs">${RES.sections.map(s => `<div class="card"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("")}</div>
   <section class="blk"><h2>Bullet patterns to adapt</h2><p class="small">Replace the bracketed placeholders with your own real numbers, or drop the bullet if it doesn't apply to you.</p><ul class="kp">${RES.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul></section>
   <section class="blk"><h2>Strong verbs</h2><div class="chips">${RES.verbs.map(v => `<span class="chip">${esc(v)}</span>`).join("")}</div></section>
+  <a class="try" href="#cases"><span>Projects to put on your resume</span><b>Two real-world projects</b><em>An S/4HANA implementation and a support project, with resume lines and interview stories.</em></a>
   <section class="note"><h2>Red flags</h2><ul class="kp">${RES.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul></section>`;
 
 /* ---------- T-CODES ---------- */
@@ -725,14 +746,14 @@ function searchRes(q) {
 const vNotFound = () => empty("Page not found", "That link doesn't match anything here.", "", "Go home");
 
 /* ---------- ROUTER ---------- */
-const ROUTES = { "": vHome, learn: vLearn, practice: vPractice, sim: vSim, gst: vGST, tds: vTDS, dep: vDep, brs: vBRS, app: vAPP, aging: vAging, co: vCO, flows: vFlows, project: vProject, interview: vInterview, mock: vMock, scen: vScen, errors: vErrors, resume: vResume, tcodes: vTcodes, drill: vDrill, search: vSearch };
+const ROUTES = { "": vHome, learn: vLearn, practice: vPractice, sim: vSim, gst: vGST, tds: vTDS, dep: vDep, brs: vBRS, app: vAPP, aging: vAging, co: vCO, flows: vFlows, project: vProject, cases: vCases, interview: vInterview, mock: vMock, scen: vScen, errors: vErrors, resume: vResume, tcodes: vTcodes, drill: vDrill, search: vSearch };
 let cur = "";
 function route(keepScroll) {
   const h = decodeURIComponent(location.hash.slice(1));
   cur = h;
   let html;
-  const m = h.match(/^(part|lesson|quiz)-(.+)$/);
-  if (m) html = m[1] === "part" ? vPart(+m[2]) : m[1] === "lesson" ? vLesson(m[2]) : vQuiz(+m[2]);
+  const m = h.match(/^(part|lesson|quiz|case)-(.+)$/);
+  if (m) html = m[1] === "part" ? vPart(+m[2]) : m[1] === "lesson" ? vLesson(m[2]) : m[1] === "case" ? vCase(m[2]) : vQuiz(+m[2]);
   else html = (ROUTES[h] || vNotFound)();
   view.innerHTML = html;
   if (!keepScroll) window.scrollTo(0, 0);
@@ -780,6 +801,8 @@ view.addEventListener("click", e => {
     projpost: () => { const i = +d.i; if (S.proj[i]) return; const ok = projRun(i); save(); rerender(); if (!ok) projWarn(); },
     projall: () => { let ok = true; PROJ.forEach((s, i) => { if (!S.proj[i] && s[5] != null && typeof s[5] !== "string") ok = projRun(i) && ok; }); save(); if (!ok) { rerender(); projWarn(); return; } S.simTab = "bs"; location.hash = "sim"; },
     gostmt: () => { e.preventDefault(); S.simTab = "pl"; save(); location.hash = "sim"; if (cur === "sim") rerender(); },
+    casetab: () => { S.caseTab[d.id] = +d.i; save(); rerender(); },
+    caseck: () => { if (S.caseDone[d.k]) delete S.caseDone[d.k]; else { S.caseDone[d.k] = 1; touchStreak(); } save(); rerender(); },
     conf: () => { if (S.conf[d.i]) delete S.conf[d.i]; else S.conf[d.i] = 1; save(); rerender(); },
     mockstart: () => { const n = +inp("mk_n", 10), p = inp("mk_p", "all"), l = inp("mk_l", "all"); let pool = IQ.map((_, i) => i).filter(i => (p === "all" || IQ[i].p == p) && (l === "all" || IQ[i].l === l)); if (!pool.length) pool = IQ.map((_, i) => i); S.mock = { qs: shuffle(pool).slice(0, n), i: 0, r: [], show: false, t0: Date.now() }; save(); rerender(); },
     reveal: () => { S.mock.show = true; save(); rerender(); },
