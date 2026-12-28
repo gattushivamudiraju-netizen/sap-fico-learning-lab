@@ -215,7 +215,7 @@ function pracBlock(l) {
   </div>
   ${c && c.ok ? `<p class="okline"><b>You should see:</b> ${esc(c.ok)}</p>` : ""}
   <h3>Check yourself</h3><ul class="kp"><li>Close this page and explain "${esc(l.t)}" in three sentences using the Navya example.</li>${rc ? `<li>Without looking, name the T-code for: ${esc(rc[1])}. <details class="rev"><summary>Show answer</summary><code>${esc(rc[0])}</code></details></li>` : ""}${l.je ? `<li>Write the journal entry from memory, then compare with the table above.</li>` : ""}</ul>
-  <div class="row">${dr ? `<button class="btn pri" data-act="loadje" data-id="${l.id}">Practise this entry in the simulator</button>` : ""}${l.go && TOOLS[l.go] ? `<a class="btn" href="#${l.go}">Open ${esc(TOOLS[l.go][0])}</a>` : ""}<button class="btn ${done ? "" : "ghost"}" data-act="pracdone" data-id="${l.id}" aria-pressed="${done}">${done ? "Practised ✓" : "I practised this"}</button></div></section>`;
+  <div class="row">${dr ? `<button class="btn pri" data-act="loadje" data-id="${l.id}">Practise this entry in the simulator</button>` : ""}<button class="btn ${done ? "" : "ghost"}" data-act="pracdone" data-id="${l.id}" aria-pressed="${done}">${done ? "Practised ✓" : "I practised this"}</button></div></section>`;
 }
 function labBlock(n) {
   const L = (window.PLAB || {})[n]; if (!L) return "";
