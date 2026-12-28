@@ -1,0 +1,116 @@
+/* Part 8: Taxation – GST & TDS */
+(window.P = window.P || []).push({
+  n: 8, id: "tax", t: "Taxation: GST & TDS",
+  d: "Indian indirect tax (GST) and tax deducted at source as they are configured and posted in SAP.",
+  go: ["gst", "tds"],
+  L: [
+    { t: "GST fundamentals",
+      b: ["Goods and Services Tax (GST) replaced excise, service tax, VAT and other indirect taxes from 1 July 2017. It is a destination-based tax on supply, with credit for tax paid on inputs (input tax credit, ITC), so tax is effectively paid only on value added.",
+          "From 22 September 2025 (GST 2.0), most goods and services moved to two main rates: 5% and 18%, with 40% on a small list of luxury and sin goods, plus nil and special rates (0.25%, 3%). The old 12% and 28% slabs were largely removed."],
+      k: ["GSTIN is 15 characters: 2-digit state code + 10-character PAN + entity number + 'Z' + check digit", "Telangana state code 36, Karnataka 29, Maharashtra 27", "Returns: GSTR-1 (outward supplies), GSTR-3B (summary and payment), GSTR-2B (auto-drafted ITC statement)", "E-invoicing (IRN from the Invoice Registration Portal) applies to businesses above ₹5 crore aggregate turnover", "Always check current rates for an item before configuring; rates change by notification"],
+      ex: "Navya (Telangana, GSTIN starting 36) buys copper locally, imports motors, and sells across India. Each of those transactions carries a different GST treatment that SAP determines automatically.",
+      go: "gst" },
+
+    { t: "CGST",
+      b: ["Central GST is levied by the Centre on intra-state supplies (supplier and place of supply in the same state). It is always charged together with SGST, each at half the total rate.",
+          "CGST credit can be used against CGST liability first, then IGST. It cannot be used against SGST."],
+      je: [["D", "C1002 Deccan Electricals (Hyderabad)", 118000, "01"], ["C", "800000 Sales revenue", 100000, "50"], ["C", "190000 Output CGST 9%", 9000, "50"], ["C", "190010 Output SGST 9%", 9000, "50"]],
+      ex: "Navya sells purifiers worth ₹1,00,000 at 18% to Deccan Electricals in Hyderabad: CGST 9% ₹9,000 + SGST 9% ₹9,000." },
+
+    { t: "SGST",
+      b: ["State GST is levied by the state on intra-state supplies, alongside CGST. In Union Territories without a legislature (like Chandigarh or Ladakh), UTGST replaces SGST.",
+          "SGST credit can be used against SGST first, then IGST. It cannot be used against CGST."],
+      k: ["Rate split is always equal: 18% = 9% CGST + 9% SGST", "SGST paid in Telangana goes to Telangana's treasury"] },
+
+    { t: "IGST",
+      b: ["Integrated GST applies to inter-state supplies, imports (with customs), exports and supplies to SEZs. The Centre collects it and apportions the state share to the destination state.",
+          "IGST credit has the widest use: it must be used first against IGST liability, then against CGST and SGST in any order or proportion."],
+      je: [["D", "C1001 Sri Lakshmi Traders (Bengaluru)", 2360000, "01"], ["C", "800000 Sales revenue", 2000000, "50"], ["C", "190020 Output IGST 18%", 360000, "50"]],
+      ex: "The Bengaluru sale is inter-state (Telangana → Karnataka), so one IGST line of 18% replaces the CGST/SGST pair.",
+      k: ["Place of supply rules decide intra vs inter-state, not just the buyer's address", "Exports are zero-rated: under LUT without IGST, or with IGST and refund"] },
+
+    { t: "Input GST",
+      b: ["Input GST is the tax paid on purchases. When conditions are met (tax invoice in hand, goods/services received, supplier has filed and paid, appears in GSTR-2B, used for business), it becomes input tax credit: an asset that reduces output tax payable.",
+          "Blocked credits under section 17(5) (for example motor vehicles for personal use, food and beverages, club memberships) must be posted to cost, not to the input tax account."],
+      je: [["D", "150000 Raw material (copper wire)", 500000, ""], ["D", "180000 Input CGST 9%", 45000, ""], ["D", "180010 Input SGST 9%", 45000, ""], ["C", "V2001 Godavari Metals", 590000, "31"]],
+      ex: "Navya buys copper wire worth ₹5,00,000 from Godavari Metals (Hyderabad): input CGST ₹45,000 and SGST ₹45,000 are claimable.",
+      k: ["Non-deductible tax goes to cost through non-deductible condition types/tax codes", "Reverse charge (RCM): recipient pays tax, then claims credit if eligible"] },
+
+    { t: "Output GST",
+      b: ["Output GST is tax collected on sales. It is a liability until paid through the electronic credit ledger (ITC) or cash ledger in GSTR-3B.",
+          "Monthly set-off logic: output IGST, CGST and SGST are reduced by ITC following the order of utilisation; any balance is paid in cash by the 20th of the next month (for monthly filers)."],
+      je: [["D", "190000 Output CGST", 9000, "40"], ["D", "190010 Output SGST", 9000, "40"], ["C", "180000 Input CGST", 9000, "50"], ["C", "180010 Input SGST", 9000, "50"]],
+      ex: "At month-end Navya runs a GST set-off posting (often via a custom program or the GST payment utility) to transfer input credit against output tax and post the cash payment for the balance.",
+      go: "gst" },
+
+    { t: "GST tax codes",
+      b: ["Since 2017 Indian SAP systems use condition-based tax calculation (procedure TAXINN). The tax code says the tax type and nature (input/output, rate group), but rates sit in condition records keyed by tax code and region or other fields, so one tax code can serve many states.",
+          "Typical condition types: JICG, JISG, JIIG for input CGST/SGST/IGST and JOCG, JOSG, JOIG for output, with non-deductible and reverse-charge variants. Account keys in the procedure (e.g. JIC, JIS, JII, JOC, JOS, JOI) map to GL accounts in OB40."],
+      cfg: "SPRO → Financial Accounting → Financial Accounting Global Settings → Tax on Sales/Purchases → Calculation → Define Tax Codes for Sales and Purchases",
+      tc: [["FTXP", "Maintain tax codes"], ["FV11 / FV12 / FV13", "Create / change / display tax condition records"], ["OB40", "Tax account determination"], ["OBQ3", "Tax procedure (view)"], ["J_1BBRANCV", "Business places (GSTIN per state)"]],
+      tbl: { h: ["Tax code (sample)", "Meaning"], r: [["I0", "Input, exempt / nil"], ["I5", "Input GST 5% (CGST+SGST or IGST by condition record)"], ["I8", "Input GST 18%"], ["IR", "Input reverse charge 18%"], ["O5", "Output GST 5%"], ["O8", "Output GST 18%"]] },
+      k: ["Tax codes are your own design; keep a clear naming convention", "GSTIN is assigned to business places, one per state registration", "Region (state) and HSN/SAC on material or service master help derive the correct tax"] },
+
+    { t: "GST invoice posting",
+      b: ["In MM, the tax code on the PO line flows into MIRO; in SD, pricing determines output tax conditions into the billing document. In FI-only invoices (FB60/FB70), the user enters the tax code and SAP calculates tax lines automatically when 'calculate tax' is ticked.",
+          "Each invoice must carry the business place (GSTIN), HSN/SAC, and place of supply for GST returns and e-invoicing (IRN generation via SAP Document and Reporting Compliance or a GSP)."],
+      tc: [["MIRO", "Purchase invoice with GST"], ["VF01", "Billing with GST"], ["FB60 / FB70", "FI invoices with tax code"], ["EDOC_COCKPIT", "eDocument cockpit (e-invoice / e-way bill)"]],
+      ex: "Navya's billing VF01 for Sri Lakshmi Traders creates the accounting document and an eDocument; the IRN and signed QR code from the government portal print on the invoice.",
+      go: "gst" },
+
+    { t: "GST credit notes",
+      b: ["Credit notes (section 34) reduce taxable value or tax on an earlier invoice: returns, post-sale discounts known at the time of sale, or excess billing. They must be declared in GSTR-1 by 30 November following the end of the financial year (or the annual return date, if earlier).",
+          "In SAP they come from SD credit memos (VF01 from a credit memo request) or FB75 / MIRO credit memo for purchases, with the original invoice reference."],
+      je: [["D", "800000 Sales returns", 80000, "40"], ["D", "190020 Output IGST", 14400, "40"], ["C", "C1001 Sri Lakshmi Traders", 94400, "11"]],
+      ex: "Return of 20 damaged units by Sri Lakshmi Traders: Navya reduces output IGST by ₹14,400 in the month of the credit note." },
+
+    { t: "GST reconciliation",
+      b: ["Three reconciliations matter most: books vs GSTR-1 (did every sales invoice and credit note get reported?), GSTR-1 vs GSTR-3B (did reported sales match tax paid?), and purchase register vs GSTR-2B (is every credit you claimed visible from your suppliers' filings?).",
+          "Unmatched ITC means a supplier has not filed; you may need to hold payment or reverse credit."],
+      k: ["Reconcile monthly, before GSTR-3B is filed", "Track supplier filing status in vendor management", "Ensure input GL balances agree with the electronic credit ledger"],
+      tc: [["FBL3N / FAGLL03", "Line items on input/output GST accounts"], ["J_1IG_*", "India localisation GST reports (vary by release)"]],
+      ex: "In May, Navya's GSTR-2B shows ₹38.4 lakh ITC vs ₹39.1 lakh in its books. The ₹70,000 gap is two suppliers' invoices not yet filed. Navya puts payment blocks on those invoices until they appear." },
+
+    { t: "TDS fundamentals",
+      b: ["Tax Deducted at Source (TDS) means the payer deducts income tax when paying certain kinds of income (contract work, professional fees, rent, commission, interest, salary) and deposits it with the government in the payee's name.",
+          "From 1 April 2026 the Income-tax Act, 2025 replaced the 1961 Act. TDS provisions are consolidated mainly in section 393, with new payment codes, but rates and thresholds were largely carried over. SAP systems, vendor masters and interviews still commonly use the familiar old section labels (194C, 194J, 194I…), so this app shows both."],
+      k: ["TDS is deducted at credit (invoice) or payment, whichever is earlier", "Higher rate when the payee has no valid PAN", "Deposit by the 7th of the next month (30 April for March deductions)", "Quarterly TDS statements and certificates follow; check current form names under the new Act"],
+      go: "tds" },
+
+    { t: "TDS sections",
+      b: ["The common business TDS categories, with their FY 2026-27 rates and thresholds (rates largely unchanged from FY 2025-26). Verify against current law before using them in production."],
+      tbl: { h: ["Old label", "Nature of payment", "Rate", "Threshold"], r: [
+        ["194C", "Contractor: individual/HUF", "1%", "₹30,000 single / ₹1,00,000 a year"], ["194C", "Contractor: others", "2%", "same"],
+        ["194J", "Professional services", "10%", "₹50,000 a year"], ["194J", "Technical services", "2%", "₹50,000 a year"],
+        ["194I", "Rent: land, building, furniture", "10%", "₹50,000 per month"], ["194I", "Rent: plant & machinery", "2%", "₹50,000 per month"],
+        ["194H", "Commission/brokerage", "2%", "₹20,000 a year"], ["194A", "Interest (non-bank payer)", "10%", "₹10,000 a year"],
+        ["194Q", "Purchase of goods", "0.1%", "Above ₹50 lakh a year (buyer turnover > ₹10 crore)"]] },
+      ex: "Navya pays Banjara Estates ₹1,50,000 a month rent for the warehouse: above ₹50,000/month, so 10% TDS = ₹15,000 each month." },
+
+    { t: "TDS configuration",
+      b: ["Extended Withholding Tax configuration in India follows a standard sequence. Withholding tax types (one for invoice-time, one for payment-time per section), codes with rates and section, recipient types (company, individual), and accounts by type and code.",
+          "India localisation adds business places and section codes (for the TAN-level reporting) and ties remittance challans and certificates to them."],
+      cfg: "SPRO → Financial Accounting → Financial Accounting Global Settings → Withholding Tax → Extended Withholding Tax",
+      tbl: { h: ["Step", "What"], r: [["1", "Check withholding tax countries"], ["2", "Define official withholding tax codes (sections)"], ["3", "Define withholding tax types: invoice posting and payment posting"], ["4", "Define withholding tax codes (rate, base %, posting indicator)"], ["5", "Assign types to company code, activate extended WHT"], ["6", "Define section codes / business places; assign to company code"], ["7", "Define accounts for withholding tax (by type & code)"], ["8", "Maintain vendor master: WHT type, code, liable flag, recipient type"]] },
+      tc: [["OBWW", "Withholding tax accounts"], ["J1INMIS", "TDS reports (India)"]],
+      k: ["TDS base excludes GST when GST is shown separately on the invoice", "A missing WHT flag in the vendor master is the most common reason TDS doesn't calculate"] },
+
+    { t: "TDS deduction",
+      b: ["With the vendor flagged, FB60/MIRO calculates TDS automatically on the base amount and credits the TDS payable account; the vendor line is reduced by the TDS amount. For advances, the payment-time type deducts at F-48 and adjusts at invoice."],
+      je: [["D", "420000 Rent expense", 150000, "40"], ["D", "180000/180010 Input CGST + SGST 18%", 27000, "40"], ["C", "V2004 Banjara Estates", 162000, "31"], ["C", "195000 TDS payable – rent 10%", 15000, "50"]],
+      ex: "Monthly warehouse rent: ₹1,50,000 + 18% GST (commercial rent is taxable). TDS 10% on ₹1,50,000 = ₹15,000. Vendor gets ₹1,62,000.",
+      go: "tds" },
+
+    { t: "TDS payment",
+      b: ["The deducted TDS is paid to the government using challan 281 through the tax portal. In SAP, the remittance challan program (J1INCHLN) picks open TDS items by section and period and posts the payment to the government vendor/bank, clearing the TDS payable items. J1INBANK updates the challan number and bank details returned after payment."],
+      tc: [["J1INCHLN", "Create remittance challan"], ["J1INBANK", "Bank challan update"], ["J1INCERT", "Generate TDS certificates"]],
+      je: [["D", "195000 TDS payable", 85000, "40"], ["C", "200000 HDFC Bank", 85000, "50"]],
+      ex: "On 6 May Navya runs J1INCHLN for April: ₹15,000 rent, ₹10,000 professional fees, ₹60,000 contractors. It pays ₹85,000 online, then enters the challan identification number with J1INBANK." },
+
+    { t: "TDS reports",
+      b: ["TDS reporting covers quarterly statements (non-salary and salary), certificates to deductees, and reconciliation with the government's statement of tax credit (Form 26AS / AIS on the deductee side).",
+          "Errors in PAN or section labels cause defaults and notices, so validate master data regularly."],
+      tc: [["J1INQEFILE", "Quarterly e-return file"], ["J1INCERT", "Certificates"], ["J1INMIS", "TDS register / MIS"], ["FBL3N/FAGLL03", "TDS payable open items"]],
+      ex: "Each quarter Navya extracts its TDS file, validates it with the government's file validation utility, and files it; vendors then download certificates and see the credit in their tax statement." }
+  ]
+});
