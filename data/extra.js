@@ -111,6 +111,9 @@ window.RES = {
   ["Skills","Group by area: FI (GL, AP, AR, AA, Bank, GST/TDS), CO (CCA, PCA, IO, PC, COPA), Integration (MM, SD, PP), S/4HANA (ACDOCA, BP, New AA, Fiori), Tools (SAP GUI, Fiori, Excel, ticketing)."],
   ["Experience / projects","For each: client industry, project type (implementation, rollout, support, conversion), your role, team size, then 4–6 result-focused bullets."],
   ["Education & certifications","Degree (B.Com, M.Com, MBA Finance, CA/CMA if any). Certifications only if actually held, with year."],
+  ["Accounting experience (career changers)","Put your real accounting work in SAP terms: vendor invoices and payments = AP (FB60, F110); customer receipts and follow-up = AR (F-28, ageing); bank reconciliation = BRS (FF_5); accruals and month-end = Record to Report (FBS1); GST and TDS filing = tax postings and challans. Call it accounting experience. If you used SAP as an end user, name the T-codes you really ran. List your SAP practice on its own."],
+  ["Practice project 1: FICO set-up for a sample manufacturer","Hands-on practice, training system. Set up company code NA01 for a sample appliance maker: company and company code (OX15, OX02), chart of accounts NACA, fiscal year V3 and posting periods (OB52), document types and number ranges (FBN1), tolerance groups (OBA4), 34 GL accounts (FS00), customers and vendors as Business Partners (BP), GST tax codes (FTXP) and TDS codes. Tested each step with sample postings and wrote down the T-code, values and result."],
+  ["Practice project 2: P2P, O2C and month-end close","Hands-on practice, training system. Ran Procure to Pay (ME21N, MIGO, MIRO, F110) and Order to Cash (VA01, VL02N, VF01, F-28) with CGST/SGST and IGST, and TDS on professional fees and rent. Closed April: accruals (FBS1), depreciation (AFAB), bank reconciliation (FF_5), cost centre assessment (KSU5) and trial balance. Checked the vendor and customer subledgers against their recon accounts."],
   ["Hands-on practice (freshers)","Describe your practice honestly, e.g. 'Configured a sample company code end to end on a training system and documented each step'. Never present practice as a client project."]
  ],
  verbs: ["Configured","Designed","Led","Reduced","Automated","Reconciled","Migrated","Tested","Trained","Resolved","Documented","Streamlined"],
@@ -121,7 +124,10 @@ window.RES = {
   "Resolved [N] support tickets a month across GL, AP, AR and AA within SLA; wrote root-cause notes for recurring issues.",
   "Ran month-end close activities (AFAB, FAGL_FCV, F.13, allocations) and reduced close time from [X] to [Y] days.",
   "Prepared functional specifications for [report/interface] and tested delivered objects through unit and integration testing.",
+  "Processed [N] vendor invoices a month with GST input credit and TDS, reconciled vendor ledgers and cleared open items before payment.",
+  "Prepared monthly bank reconciliations for [N] accounts and cleared reconciling items within [X] days.",
+  "Supported month-end close with accruals, provisions and prepaid releases, and filed GST and TDS returns on time for [N] months.",
   "Migrated [N] open items and [N] fixed assets using the S/4HANA Migration Cockpit with full reconciliation to legacy trial balance."
  ],
- flags: ["Listing every T-code you've heard of","Claiming 'end-to-end implementation' without being able to explain the phases","Fake projects or inflated years (background checks are routine)","Two-page skill lists with no outcomes","Spelling SAP terms wrong (S/4 HANA vs S/4HANA, Fico vs FICO)"]
+ flags: ["Listing every T-code you've heard of","Claiming 'end-to-end implementation' without being able to explain the phases","Fake projects or inflated years (background checks are routine)","Two-page skill lists with no outcomes","Counting accounting years as SAP years (say '2 years in accounting', then your SAP practice)","Spelling SAP terms wrong (S/4 HANA vs S/4HANA, Fico vs FICO)"]
 };
