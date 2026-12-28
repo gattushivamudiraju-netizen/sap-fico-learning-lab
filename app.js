@@ -52,7 +52,7 @@ const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" f
 
 /* ---------- state ---------- */
 const KEY = "ficoLab.v1";
-const DEF = { caseTab: {}, caseDone: {}, done: {}, qz: {}, qbest: {}, proj: {}, docs: [], nr: {}, draft: null, open: { fy: 2026, from: 1, to: 12 }, simTab: "post", inp: {}, conf: {}, mock: null, mockHist: [], drill: null, brs: null, app: null, flow: { k: "p2p", i: 0 }, streak: { d: "", n: 0 }, last: "" };
+const DEF = { prac: {}, lab: {}, caseTab: {}, caseDone: {}, done: {}, qz: {}, qbest: {}, proj: {}, docs: [], nr: {}, draft: null, open: { fy: 2026, from: 1, to: 12 }, simTab: "post", inp: {}, conf: {}, mock: null, mockHist: [], drill: null, brs: null, app: null, flow: { k: "p2p", i: 0 }, streak: { d: "", n: 0 }, last: "" };
 let S;
 try { S = Object.assign(clone(DEF), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = clone(DEF); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -146,7 +146,8 @@ function vPart(n) {
   const d = partDone(n);
   return `${crumbs([["Course", "learn"], ["Part " + n]])}
   <header class="ph"><p class="kicker">Part ${n} of ${PARTS.length}</p><h1>${esc(p.t)}</h1><p>${esc(p.d)}</p>${bar(pct(d, p.L.length))}<p class="small">${d} of ${p.L.length} learned${S.qbest[n] != null ? ` · quiz best ${S.qbest[n]}%` : ""}</p></header>
-  <ol class="lessons">${p.L.map(l => `<li><a href="#lesson-${l.id}" class="${S.done[l.id] ? "done" : ""}"><span class="ck" aria-hidden="true"></span><span>${esc(l.t)}</span>${l.go ? `<em>${esc(TOOLS[l.go] ? "practice" : "")}</em>` : ""}</a></li>`).join("")}</ol>
+  <ol class="lessons">${p.L.map(l => `<li><a href="#lesson-${l.id}" class="${S.done[l.id] ? "done" : ""}"><span class="ck" aria-hidden="true"></span><span>${esc(l.t)}</span>${S.prac[l.id] ? `<em>practised</em>` : ""}</a></li>`).join("")}</ol>
+  ${labBlock(n)}
   <div class="row"><a class="btn pri" href="#quiz-${n}">Take the Part ${n} quiz (${(QZ[n] || []).length} questions)</a>${(p.go || []).map(k => `<a class="btn" href="#${k}">${esc(TOOLS[k][0])}</a>`).join("")}</div>`;
 }
 function vLesson(id) {
@@ -165,6 +166,7 @@ function vLesson(id) {
     ${l.tc ? `<section class="blk"><h2>T-codes</h2>${tcList(l.tc)}</section>` : ""}
     ${l.fi ? `<section class="blk"><h2>Fiori apps</h2><div class="chips">${l.fi.map(f => `<span class="chip">${esc(f)}</span>`).join("")}</div></section>` : ""}
     ${l.s4 ? `<section class="note"><h2>ECC vs S/4HANA</h2><p>${esc(l.s4)}</p></section>` : ""}
+    ${pracBlock(l)}
     ${l.go && TOOLS[l.go] ? `<a class="try" href="#${l.go}"><span>Try it</span><b>${esc(TOOLS[l.go][0])}</b><em>${esc(TOOLS[l.go][1])}</em></a>` : ""}
     <div class="lnav">
       ${prev ? `<a class="btn" href="#lesson-${prev.id}">Previous</a>` : `<span></span>`}
@@ -172,6 +174,52 @@ function vLesson(id) {
       ${next ? `<a class="btn" href="#lesson-${next.id}">Next</a>` : `<a class="btn" href="#quiz-${l.p}">Quiz</a>`}
     </div>
   </article>`;
+}
+
+/* ---------- PRACTICE ---------- */
+const isCode = c => /^[A-Z][A-Z0-9_.\-]{1,20}$/.test(c) && !/^SAP$/.test(c);
+function jeToDraft(l) {
+  if (!l.je) return null;
+  const lines = [];
+  for (const [side, label, amt, pk0] of l.je) {
+    const tok = String(label).split(/[\s/]+/).find(t => COAM[t] || SUBM[t]);
+    if (!tok) return null;
+    const t = COAM[tok] ? (COAM[tok][3] ? null : "S") : SUBM[tok].t;
+    if (!t) return null;
+    let pk = PK[pk0] && PK[pk0][1] === t && PK[pk0][0] === side ? pk0 : null;
+    if (!pk) pk = { S: { D: "40", C: "50" }, D: { D: "01", C: "15" }, K: { D: "25", C: "31" }, A: { D: "70", C: "75" } }[t][side];
+    lines.push({ pk, acc: tok, amt: String(amt), cc: t === "S" && COAM[tok][2] === "X" ? "NA-ADMIN" : "" });
+  }
+  const has = k => lines.some(x => PK[x.pk][1] === k);
+  const dt = has("A") ? "AA" : has("K") ? (lines.some(x => x.pk === "25") ? "KZ" : "KR") : has("D") ? (lines.some(x => x.pk === "15") ? "DZ" : "DR") : "SA";
+  return { dt, date: (S.draft && S.draft.date) || "2026-04-15", text: l.t, lines };
+}
+function pracBlock(l) {
+  const c = PRAC[l.id];
+  let app = c && c.app ? c.app.slice() : [], sap = c && c.sap ? c.sap.slice() : [];
+  const dr = jeToDraft(l);
+  if (!c) {
+    if (dr) app.push("Press 'Practise this entry' to load the journal entry above into the posting simulator, press Check, then Post.", "Open the Ledgers tab and find each account you posted to.");
+    const go = l.go || (PARTS.find(p => p.n === l.p).go || [])[0];
+    if (go && TOOLS[go] && !dr) app.push(`Open ${TOOLS[go][0]} and work through it: ${TOOLS[go][1].replace(/\.$/, "").toLowerCase()}.`);
+    if (l.cfg) sap.push(`Open SPRO and follow: ${l.cfg}. Read each field on the screen and note what it controls.`);
+    (l.tc || []).filter(t => isCode(t[0])).slice(0, 3).forEach(t => sap.push(`Run ${t[0]} (${t[1]}) on a training system with Navya-style sample values and note what you see.`));
+    if (l.je) sap.push("Post the journal entry above with FB50 (or F-02 using the posting keys shown), display it with FB03 and check the accounts in FAGLL03.");
+  }
+  const rc = (l.tc || []).find(t => isCode(t[0]));
+  const done = !!S.prac[l.id];
+  return `<section class="prac"><h2>Practice this</h2>
+  <div class="two">
+    ${app.length ? `<div><h3>In this app</h3><ol>${app.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
+    ${sap.length ? `<div><h3>On an SAP training system</h3><ol>${sap.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
+  </div>
+  ${c && c.ok ? `<p class="okline"><b>You should see:</b> ${esc(c.ok)}</p>` : ""}
+  <h3>Check yourself</h3><ul class="kp"><li>Close this page and explain "${esc(l.t)}" in three sentences using the Navya example.</li>${rc ? `<li>Without looking, name the T-code for: ${esc(rc[1])}. <details class="rev"><summary>Show answer</summary><code>${esc(rc[0])}</code></details></li>` : ""}${l.je ? `<li>Write the journal entry from memory, then compare with the table above.</li>` : ""}</ul>
+  <div class="row">${dr ? `<button class="btn pri" data-act="loadje" data-id="${l.id}">Practise this entry in the simulator</button>` : ""}${l.go && TOOLS[l.go] ? `<a class="btn" href="#${l.go}">Open ${esc(TOOLS[l.go][0])}</a>` : ""}<button class="btn ${done ? "" : "ghost"}" data-act="pracdone" data-id="${l.id}" aria-pressed="${done}">${done ? "Practised ✓" : "I practised this"}</button></div></section>`;
+}
+function labBlock(n) {
+  const L = (window.PLAB || {})[n]; if (!L) return "";
+  return `<section class="blk"><h2>Part ${n} practice lab</h2><p class="small">Do these after the lessons. Each one joins several topics the way a real task does.</p>${L.map((x, i) => { const k = n + "-" + i, d = !!S.lab[k]; return `<div class="card lab ${d ? "done" : ""}"><h3>${i + 1}. ${esc(x.t)}</h3><div class="two">${x.app ? `<div><h4>In this app</h4><ol>${x.app.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>` : ""}${x.sap ? `<div><h4>On an SAP training system</h4><ol>${x.sap.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>` : ""}</div>${x.ok ? `<p class="okline"><b>You should see:</b> ${esc(x.ok)}</p>` : ""}<div class="row">${x.go && TOOLS[x.go] ? `<a class="btn" href="#${x.go}">Open ${esc(TOOLS[x.go][0])}</a>` : ""}<button class="btn ${d ? "" : "pri"}" data-act="labdone" data-k="${k}">${d ? "Done ✓" : "Mark lab done"}</button></div></div>`; }).join("")}</section>`;
 }
 
 /* ---------- QUIZ ---------- */
@@ -812,6 +860,9 @@ view.addEventListener("click", e => {
     projpost: () => { const i = +d.i; if (S.proj[i]) return; const ok = projRun(i); save(); rerender(); if (!ok) projWarn(); },
     projall: () => { let ok = true; PROJ.forEach((s, i) => { if (!S.proj[i] && s[5] != null && typeof s[5] !== "string") ok = projRun(i) && ok; }); save(); if (!ok) { rerender(); projWarn(); return; } S.simTab = "bs"; location.hash = "sim"; },
     gostmt: () => { e.preventDefault(); S.simTab = "pl"; save(); location.hash = "sim"; if (cur === "sim") rerender(); },
+    loadje: () => { const dr = jeToDraft(LID[d.id]); if (dr) { S.draft = dr; S.simTab = "post"; simMsg = null; save(); location.hash = "sim"; } },
+    pracdone: () => { if (S.prac[d.id]) delete S.prac[d.id]; else { S.prac[d.id] = 1; touchStreak(); } save(); rerender(); },
+    labdone: () => { if (S.lab[d.k]) delete S.lab[d.k]; else { S.lab[d.k] = 1; touchStreak(); } save(); rerender(); },
     casetab: () => { S.caseTab[d.id] = +d.i; save(); rerender(); },
     caseck: () => { if (S.caseDone[d.k]) delete S.caseDone[d.k]; else { S.caseDone[d.k] = 1; touchStreak(); } save(); rerender(); },
     conf: () => { if (S.conf[d.i]) delete S.conf[d.i]; else S.conf[d.i] = 1; save(); rerender(); },

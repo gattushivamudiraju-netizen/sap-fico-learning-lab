@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SAP FICO learning lab</title>
-<meta name="claude:search" content="An interactive course for learning SAP FICO, with two end-to-end real-world projects, from accounting basics through GL, AP, AR, asset accounting, bank, GST and TDS, controlling, integration and S/4HANA. Learners read lessons with Indian business examples, post journal entries in a simulator, use GST, TDS, depreciation, bank reconciliation, payment run, ageing and cost allocation tools, take quizzes and practise interview questions. Clean textbook look with blue debits and red credits; works on phones, tablets and desktops.">
+<meta name="claude:search" content="An interactive course for learning SAP FICO, with two end-to-end real-world projects, from accounting basics through GL, AP, AR, asset accounting, bank, GST and TDS, controlling, integration and S/4HANA. Learners read lessons with Indian business examples, post journal entries in a simulator, use GST, TDS, depreciation, bank reconciliation, payment run, ageing and cost allocation tools, take quizzes and practise interview questions. Every lesson ends with step-by-step practice. Clean textbook look with blue debits and red credits; works on phones, tablets and desktops.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -280,6 +280,12 @@ th{font-size:13px;font-weight:600;color:var(--mut);background:var(--bg2)}
 .res a{display:block;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink)}
 .res a span{display:block;font-size:13px;color:var(--mut)}
 .tct code{color:var(--pri);font-weight:700}
+.prac{margin:28px 0;padding:20px;border-radius:var(--r);border:2px solid var(--pri);background:var(--card)}
+.prac h2{color:var(--pri);font-size:20px}.prac h3,.lab h4{font-size:16px;margin:12px 0 6px}
+.prac ol,.lab ol{padding-left:1.3em;margin:0}.prac ol li,.lab ol li{margin:.4em 0}
+.okline{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--oks)}
+.rev{display:inline}.rev summary{display:inline;cursor:pointer;color:var(--pri);font-weight:600;margin-left:6px}.rev code{margin-left:6px;color:var(--cr);font-weight:700}
+.lab.done{background:color-mix(in srgb,var(--oks) 50%,var(--card))}
 .cases{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-bottom:20px}
 .case{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-decoration:none;color:var(--ink);box-shadow:var(--sh)}
 .case b{font-size:20px;font-weight:700;letter-spacing:-.02em}.case .pd{font-size:14px;color:var(--mut)}
@@ -325,7 +331,7 @@ th{font-size:13px;font-weight:600;color:var(--mut);background:var(--bg2)}
 <script src="data/p1.js"></script><script src="data/p2.js"></script><script src="data/p3.js"></script><script src="data/p4.js"></script>
 <script src="data/p5.js"></script><script src="data/p6.js"></script><script src="data/p7.js"></script><script src="data/p8.js"></script>
 <script src="data/p9.js"></script><script src="data/p10.js"></script><script src="data/p11.js"></script><script src="data/p12.js"></script>
-<script src="data/quiz.js"></script><script src="data/interview.js"></script><script src="data/extra.js"></script><script src="data/cases.js"></script><script src="data/more.js"></script>
+<script src="data/quiz.js"></script><script src="data/interview.js"></script><script src="data/extra.js"></script><script src="data/cases.js"></script><script src="data/more.js"></script><script src="data/practice.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
